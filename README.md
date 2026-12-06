@@ -36,7 +36,7 @@ Autor: José Aldair García Valdez.
 
 > Servicios externos que requieren credenciales y no forman parte de esta
 > entrega local: Firebase (Auth, Firestore, Storage, FCM), Google Maps Compose,
-> CameraX y Room + WorkManager para sincronización automática.
+> CameraX y Room para persistencia avanzada.
 
 ## Estructura del proyecto
 
@@ -116,4 +116,10 @@ reconciliación local/remoto (12 pruebas, 0 fallos).
 Quedan como trabajo futuro los servicios que dependen de credenciales externas:
 Firebase Auth/Firestore/Storage, FCM, Google Maps real, CameraX, Room y pruebas
 de UI instrumentadas.
+
+## Documentación de entrega
+
+* `documentacion/Actividad_13_1_Revision_de_Avance_Garcia_Valdez_Jose_Aldair.md` y `.pdf`
+* `documentacion/Actividad_15_1_Presentacion_y_Guion_Demostracion_Garcia_Valdez_Jose_Aldair.md` y `.pdf`
+* `dist/ReportaGLS-v1.0.0-final.apk` (artefacto local, ignorado por Git)
 
