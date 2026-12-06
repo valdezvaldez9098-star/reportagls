@@ -32,7 +32,7 @@ Autor: José Aldair García Valdez.
 * Persistencia local en JSON + almacenamiento interno de fotografías
 * Coroutines / Flow (estado reactivo)
 * Retrofit 2 + OkHttp 4 + Gson (capa de conectividad REST, con backend simulado)
-* WorkManager (sincronización periódica en segundo plano cada 15 minutos)
+* WorkManager (sincronización periódica cada 15 minutos, restricciones de red/batería y monitoreo de `WorkInfo` en Compose)
 
 > Servicios externos que requieren credenciales y no forman parte de esta
 > entrega local: Firebase (Auth, Firestore, Storage, FCM), Google Maps Compose,
@@ -87,8 +87,8 @@ APK release instalable generada con `gradlew :app:assembleRelease`:
 * `app/build/outputs/apk/release/app-release.apk`
 * Copia de entrega: `dist/ReportaGLS-v1.0.0-final.apk`
 * `versionCode`: 2 · `versionName`: 1.0.0 · `minSdk` 24 · `targetSdk` 37
-* SHA-256: `7431511BAED65FAEBFF6866E949232142C7CAAB62522B9D6DA2B7593699036B2`
-* Tamaño: 9.25 MB
+* SHA-256: `5619E99BCAFB041D4E1C639744985F65E3B86EAA0DBFFB72965F704C44856BC4`
+* Tamaño: 9.26 MB
 
 > La APK está firmada con la clave de depuración para instalación directa
 > (no está preparada para publicarse en Google Play). La optimización R8 se
@@ -110,8 +110,8 @@ pantalla de inicio. El detalle muestra el estado de sincronización de cada repo
 Versión final local (1.0.0): la app queda funcional de extremo a extremo con
 autenticación, reportes, persistencia, filtros, mapa esquemático, panel admin,
 conectividad REST simulada, sincronización manual y **sincronización periódica
-con WorkManager**. La suite unitaria cubre geolocalización, mapeo DTO y
-reconciliación local/remoto (9 pruebas, 0 fallos).
+con WorkManager**. La suite unitaria cubre geolocalización, filtros, mapeo DTO y
+reconciliación local/remoto (12 pruebas, 0 fallos).
 
 Quedan como trabajo futuro los servicios que dependen de credenciales externas:
 Firebase Auth/Firestore/Storage, FCM, Google Maps real, CameraX, Room y pruebas

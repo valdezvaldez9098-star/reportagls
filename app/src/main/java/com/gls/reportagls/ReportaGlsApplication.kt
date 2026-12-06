@@ -25,6 +25,7 @@ class ReportaGlsApplication : Application() {
     private fun schedulePeriodicSync() {
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)
+            .setRequiresBatteryNotLow(true)
             .build()
 
         val request = PeriodicWorkRequestBuilder<SyncWorker>(15, TimeUnit.MINUTES)
@@ -32,13 +33,14 @@ class ReportaGlsApplication : Application() {
             .build()
 
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-            SYNC_WORK_NAME,
+            PERIODIC_SYNC_WORK_NAME,
             ExistingPeriodicWorkPolicy.KEEP,
             request
         )
     }
 
-    private companion object {
-        const val SYNC_WORK_NAME = "reportagls-periodic-sync"
+    companion object {
+        const val PERIODIC_SYNC_WORK_NAME = "reportagls-periodic-sync"
+        const val ONE_TIME_SYNC_WORK_NAME = "reportagls-one-time-sync"
     }
 }

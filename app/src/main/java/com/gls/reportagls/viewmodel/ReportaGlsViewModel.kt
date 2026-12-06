@@ -3,7 +3,14 @@ package com.gls.reportagls.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.work.Constraints
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import com.gls.reportagls.ReportaGlsApplication
+import com.gls.reportagls.data.SyncWorker
 import com.gls.reportagls.domain.LatLng
 import com.gls.reportagls.domain.Report
 import com.gls.reportagls.domain.ReportCategory
@@ -13,6 +20,9 @@ import com.gls.reportagls.util.isOnline
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -29,7 +39,9 @@ data class UiState(
     val isSyncing: Boolean = false,
     val syncMessage: String? = null,
     val lastSyncAt: Long? = null,
-    val simulateOffline: Boolean = false
+    val simulateOffline: Boolean = false,
+    val periodicSyncState: String = "Sin programar",
+    val oneTimeSyncState: String = "Sin ejecuciones"
 )
 
 /**
@@ -43,6 +55,7 @@ class ReportaGlsViewModel(application: Application) : AndroidViewModel(applicati
     private val appModule = (application as ReportaGlsApplication).appModule
     private val reportRepository = appModule.reportRepository
     private val userRepository = appModule.userRepository
+    private val workManager = WorkManager.getInstance(application)
 
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
@@ -53,6 +66,21 @@ class ReportaGlsViewModel(application: Application) : AndroidViewModel(applicati
             reports = reportRepository.getReports(),
             isOnline = getApplication<Application>().isOnline()
         )
+        observeBackgroundWork()
+    }
+
+    private fun observeBackgroundWork() {
+        workManager
+            .getWorkInfosForUniqueWorkFlow(ReportaGlsApplication.PERIODIC_SYNC_WORK_NAME)
+            .map { infos -> infos.lastOrNull()?.state?.toSpanishLabel() ?: "Sin programar" }
+            .onEach { label -> _uiState.value = _uiState.value.copy(periodicSyncState = label) }
+            .launchIn(viewModelScope)
+
+        workManager
+            .getWorkInfosForUniqueWorkFlow(ReportaGlsApplication.ONE_TIME_SYNC_WORK_NAME)
+            .map { infos -> infos.lastOrNull()?.state?.toSpanishLabel() ?: "Sin ejecuciones" }
+            .onEach { label -> _uiState.value = _uiState.value.copy(oneTimeSyncState = label) }
+            .launchIn(viewModelScope)
     }
 
     // ---------------------------------------------------------------------
@@ -159,6 +187,26 @@ class ReportaGlsViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    fun runBackgroundSync() {
+        val request = OneTimeWorkRequestBuilder<SyncWorker>()
+            .setConstraints(
+                Constraints.Builder()
+                    .setRequiredNetworkType(NetworkType.CONNECTED)
+                    .setRequiresBatteryNotLow(true)
+                    .build()
+            )
+            .build()
+
+        workManager.enqueueUniqueWork(
+            ReportaGlsApplication.ONE_TIME_SYNC_WORK_NAME,
+            ExistingWorkPolicy.REPLACE,
+            request
+        )
+        _uiState.value = _uiState.value.copy(
+            syncMessage = "Sincronización en segundo plano encolada con WorkManager."
+        )
+    }
+
     fun setSimulateOffline(enabled: Boolean) {
         appModule.mockBackend.forceOffline = enabled
         _uiState.value = _uiState.value.copy(
@@ -203,4 +251,13 @@ class ReportaGlsViewModel(application: Application) : AndroidViewModel(applicati
     fun setUserLocation(location: LatLng) {
         _uiState.value = _uiState.value.copy(userLocation = location)
     }
+}
+
+private fun WorkInfo.State.toSpanishLabel(): String = when (this) {
+    WorkInfo.State.ENQUEUED -> "EN COLA"
+    WorkInfo.State.RUNNING -> "EN EJECUCIÓN"
+    WorkInfo.State.SUCCEEDED -> "COMPLETADA"
+    WorkInfo.State.FAILED -> "FALLIDA"
+    WorkInfo.State.BLOCKED -> "BLOQUEADA"
+    WorkInfo.State.CANCELLED -> "CANCELADA"
 }

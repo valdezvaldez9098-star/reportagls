@@ -57,7 +57,7 @@ import com.gls.reportagls.ui.common.ReportCard
 import com.gls.reportagls.ui.common.categoryColor
 import com.gls.reportagls.util.LocationHelper
 import com.gls.reportagls.util.distanceLabel
-import com.gls.reportagls.util.distanceMeters
+import com.gls.reportagls.util.filterReports
 import com.gls.reportagls.viewmodel.ReportaGlsViewModel
 import com.gls.reportagls.viewmodel.UiState
 import kotlin.math.cos
@@ -97,16 +97,12 @@ fun HomeScreen(
         state.radiusMeters,
         state.userLocation
     ) {
-        state.reports
-            .filter { it.category in state.selectedCategories }
-            .map { report ->
-                report to distanceMeters(
-                    state.userLocation,
-                    LatLng(report.latitude, report.longitude)
-                )
-            }
-            .filter { (_, distance) -> distance <= state.radiusMeters }
-            .sortedBy { (_, distance) -> distance }
+        filterReports(
+            reports = state.reports,
+            selectedCategories = state.selectedCategories,
+            radiusMeters = state.radiusMeters,
+            userLocation = state.userLocation
+        )
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -385,6 +381,22 @@ private fun SyncStatusCard(state: UiState, viewModel: ReportaGlsViewModel) {
                 )
                 TextButton(onClick = { viewModel.setSimulateOffline(!state.simulateOffline) }) {
                     Text(if (state.simulateOffline) "Simular en línea" else "Simular sin conexión")
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Worker periódico: ${state.periodicSyncState}\n" +
+                        "Última ejecución manual: ${state.oneTimeSyncState}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(onClick = { viewModel.runBackgroundSync() }) {
+                    Text("Worker ahora")
                 }
             }
         }
