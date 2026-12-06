@@ -33,8 +33,9 @@ Autor: José Aldair García Valdez.
 * Coroutines / Flow (estado reactivo)
 * Retrofit 2 + OkHttp 4 + Gson (capa de conectividad REST, con backend simulado)
 
-> Planeadas para la entrega final: Firebase (Auth, Firestore, Storage, FCM),
-> Google Maps Compose, CameraX y Room + WorkManager para sincronización automática.
+> Servicios externos que requieren credenciales y no forman parte de esta
+> entrega local: Firebase (Auth, Firestore, Storage, FCM), Google Maps Compose,
+> CameraX y Room + WorkManager para sincronización automática.
 
 ## Estructura del proyecto
 
@@ -76,6 +77,19 @@ Cuentas de demostración:
 * Ciudadano: `ciudadano` / `1234`
 * Administrador: `admin` / `admin123`
 
+## Versión final (1.0.0)
+
+APK release instalable generada con `gradlew :app:assembleRelease`:
+
+* `app/build/outputs/apk/release/app-release.apk`
+* Copia de entrega: `dist/ReportaGLS-v1.0.0-final.apk`
+* `versionCode`: 2 · `versionName`: 1.0.0 · `minSdk` 24 · `targetSdk` 37
+* SHA-256: `978C9B8E34673FD152E72E83365B066556C5D38B228C2CB97DA518F8FFADFFBF`
+
+> La APK está firmada con la clave de depuración para instalación directa
+> (no está preparada para publicarse en Google Play). La optimización R8 se
+> desactiva en release para no alterar Retrofit/Gson.
+
 ## Estado del proyecto
 
 Primer avance (MVP funcional, Actividad 11.1): autenticación local con roles,
@@ -89,7 +103,10 @@ interceptor; `SyncManager` sincroniza la persistencia local con la API, mantiene
 una cola de reportes pendientes y permite probar el modo sin conexión desde la
 pantalla de inicio. El detalle muestra el estado de sincronización de cada reporte.
 
-Pendiente para la entrega final: backend remoto real (Firebase Auth/Firestore/
-Storage), sincronización automática con Room + WorkManager, Google Maps Compose,
-notificaciones push (FCM), CameraX y pruebas de UI.
+Versión final local (1.0.0): la app queda funcional de extremo a extremo con
+autenticación, reportes, persistencia, filtros, mapa esquemático, panel admin,
+conectividad REST simulada y sincronización manual con cola de pendientes.
+Quedan como trabajo futuro los servicios que dependen de credenciales externas:
+Firebase Auth/Firestore/Storage, FCM, Google Maps real, CameraX, Room +
+WorkManager y pruebas de UI.
 
