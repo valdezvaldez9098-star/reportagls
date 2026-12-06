@@ -52,37 +52,17 @@ class SyncManager(
             }
 
             val remote = api.getReports().map { it.toDomain() }
-            val merged = local.associateBy { it.id }.toMutableMap()
-            var pulled = 0
+            val merge = mergeReports(local, remote)
+            repository.replaceAll(merge.reports)
 
-            remote.forEach { remoteReport ->
-                val existing = merged[remoteReport.id]
-                when {
-                    existing == null -> {
-                        merged[remoteReport.id] = remoteReport.copy(synced = true)
-                        pulled++
-                    }
-                    existing.status != remoteReport.status -> {
-                        merged[remoteReport.id] = existing.copy(
-                            status = remoteReport.status,
-                            synced = true
-                        )
-                    }
-                }
-            }
-
-            val all = merged.values.toList()
-            repository.replaceAll(all)
-
-            val pending = all.filter { !it.synced }
-            pending.forEach { api.createReport(it.toDto()) }
-            repository.markSynced(pending.map { it.id }.toSet())
+            merge.pending.forEach { api.createReport(it.toDto()) }
+            repository.markSynced(merge.pending.map { it.id }.toSet())
 
             SyncResult(
                 success = true,
-                message = "Sincronización completada: $pulled recibidos, ${pending.size} enviados.",
-                pulled = pulled,
-                pushed = pending.size
+                message = "Sincronización completada: ${merge.pulled} recibidos, ${merge.pending.size} enviados.",
+                pulled = merge.pulled,
+                pushed = merge.pending.size
             )
         } catch (error: IOException) {
             SyncResult(false, "Error de red: ${error.message ?: "desconocido"}")

@@ -32,6 +32,7 @@ Autor: José Aldair García Valdez.
 * Persistencia local en JSON + almacenamiento interno de fotografías
 * Coroutines / Flow (estado reactivo)
 * Retrofit 2 + OkHttp 4 + Gson (capa de conectividad REST, con backend simulado)
+* WorkManager (sincronización periódica en segundo plano cada 15 minutos)
 
 > Servicios externos que requieren credenciales y no forman parte de esta
 > entrega local: Firebase (Auth, Firestore, Storage, FCM), Google Maps Compose,
@@ -56,7 +57,9 @@ app/src/main/java/com/gls/reportagls/
 ├── data/                      # Repositorios y acceso a datos
 │   ├── local/                 # Persistencia local (JSON / SharedPreferences)
 │   ├── remote/                # DTO, contrato Retrofit, backend simulado e interceptor
-│   └── SyncManager.kt         # Sincronización local ↔ API REST
+│   ├── SyncManager.kt         # Sincronización local ↔ API REST
+│   ├── SyncMerge.kt           # Regla pura de reconciliación local/remoto
+│   └── SyncWorker.kt          # Tarea periódica de WorkManager
 ├── viewmodel/                 # Estado único de la app (StateFlow)
 ├── util/                      # Geo, fotos, ubicación y estado de red
 └── di/                        # Contenedor de dependencias
@@ -84,7 +87,8 @@ APK release instalable generada con `gradlew :app:assembleRelease`:
 * `app/build/outputs/apk/release/app-release.apk`
 * Copia de entrega: `dist/ReportaGLS-v1.0.0-final.apk`
 * `versionCode`: 2 · `versionName`: 1.0.0 · `minSdk` 24 · `targetSdk` 37
-* SHA-256: `978C9B8E34673FD152E72E83365B066556C5D38B228C2CB97DA518F8FFADFFBF`
+* SHA-256: `7431511BAED65FAEBFF6866E949232142C7CAAB62522B9D6DA2B7593699036B2`
+* Tamaño: 9.25 MB
 
 > La APK está firmada con la clave de depuración para instalación directa
 > (no está preparada para publicarse en Google Play). La optimización R8 se
@@ -105,8 +109,11 @@ pantalla de inicio. El detalle muestra el estado de sincronización de cada repo
 
 Versión final local (1.0.0): la app queda funcional de extremo a extremo con
 autenticación, reportes, persistencia, filtros, mapa esquemático, panel admin,
-conectividad REST simulada y sincronización manual con cola de pendientes.
+conectividad REST simulada, sincronización manual y **sincronización periódica
+con WorkManager**. La suite unitaria cubre geolocalización, mapeo DTO y
+reconciliación local/remoto (9 pruebas, 0 fallos).
+
 Quedan como trabajo futuro los servicios que dependen de credenciales externas:
-Firebase Auth/Firestore/Storage, FCM, Google Maps real, CameraX, Room +
-WorkManager y pruebas de UI.
+Firebase Auth/Firestore/Storage, FCM, Google Maps real, CameraX, Room y pruebas
+de UI instrumentadas.
 
