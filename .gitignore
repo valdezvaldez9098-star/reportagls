@@ -4,7 +4,8 @@
 /local.properties
 .DS_Store
 /build
-/dist/
+/dist/*
+!/dist/ReportaGLS-v1.0.0-final.apk
 /captures
 .externalNativeBuild
 .cxx
